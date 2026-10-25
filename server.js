@@ -3,8 +3,9 @@
 /**
  * juliet.nyc landing page
  *
- * Zero-dependency Node static server. Serves the page and one small JSON
- * endpoint (/_api/status) that reports whether each live project is reachable.
+ * Zero-dependency Node static server. Serves the page, one small JSON
+ * endpoint (/_api/status) that reports whether each live project is reachable,
+ * and the crew survey's answers endpoint (POST /_api/survey, survey-api.js).
  *
  *   node server.js                       # http://127.0.0.1:8000
  *   PORT=3000 HOST=0.0.0.0 node server.js
@@ -19,6 +20,7 @@ const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const path = require('node:path');
 const { URL } = require('node:url');
+const { handleSurvey } = require('./survey-api');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 8000); // PORT=0 picks a free port
@@ -33,7 +35,7 @@ const PROBE_TIMEOUT_MS = 4_000;
  * sweep up — 404s, whether or not it exists.
  */
 const PUBLIC_FILES = new Set(['index.html', 'posts.json']);
-const PUBLIC_DIRS = new Set(['blog', 'css', 'js', 'images']);
+const PUBLIC_DIRS = new Set(['blog', 'css', 'js', 'images', 'survey']);
 
 const MIME = {
 	'.html': 'text/html; charset=utf-8',
@@ -200,11 +202,15 @@ function parseTarget(target) {
 }
 
 async function handle(req, res) {
+	const url = parseTarget(req.url);
+
+	// the one route that takes POST: the crew survey's answers (survey-api.js)
+	if (url?.pathname === '/_api/survey') return handleSurvey(req, res);
+
 	if (req.method !== 'GET' && req.method !== 'HEAD') {
 		return send(res, 405, 'Method Not Allowed', { allow: 'GET, HEAD', 'content-type': TEXT });
 	}
 
-	const url = parseTarget(req.url);
 	if (!url) return send(res, 400, 'Bad Request', { 'content-type': TEXT });
 
 	// NOTE: deliberately /_api/, not /api/ — the ferry board owns /api/* at the

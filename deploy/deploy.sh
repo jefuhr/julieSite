@@ -73,7 +73,7 @@ echo "→ syncing $REPO_ROOT → $HOST:$APP_DIR"
 "${SSH[@]}" "sudo mkdir -p $APP_DIR && sudo chown ubuntu:ubuntu $APP_DIR"
 # tar over ssh rather than rsync — rsync isn't installed on every dev box.
 # server.js only serves the public files anyway; the excludes keep the rest
-# (agent worktrees, tests, deploy scripts) off the box entirely.
+# (agent worktrees, tests, test artifacts, deploy scripts) off the box entirely.
 tar -C "$REPO_ROOT" \
 	--exclude='.git' \
 	--exclude='.claude' \
@@ -82,6 +82,7 @@ tar -C "$REPO_ROOT" \
 	--exclude='deploy' \
 	--exclude='test' \
 	--exclude='package-lock.json' \
+	--exclude='artifacts' \
 	-czf - . | "${SSH[@]}" "tar -C $APP_DIR -xzf -"
 
 echo "→ installing systemd unit"
@@ -109,6 +110,8 @@ check() {
 }
 check 'juliet landing page' 'https://juliet.nyc/' 200
 check 'juliet blog' 'https://juliet.nyc/blog/' 200
+check 'crew survey' 'https://juliet.nyc/survey/' 200
+check 'crew survey answers refuse GET' 'https://juliet.nyc/_api/survey' 405
 check 'ferry subdomain' 'https://ferrytimesmobile.juliet.nyc/' 200
 check 'ferry root API' 'https://ferrytimesmobile.juliet.nyc/api/landings' 200
 check 'subways subdomain' 'https://subwaysfornerds.juliet.nyc/' 200

@@ -8,3 +8,6 @@ npm-debug.log*
 
 # Claude Code agent worktrees (separate checkouts, never part of this repo)
 .claude/worktrees/
+
+# test run records (screenshots, a sample submission); never committed or deployed
+artifacts/

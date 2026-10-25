@@ -1,0 +1,56 @@
+{
+	"survey": "wheelhouse-numbers/1",
+	"code": "",
+	"website": "",
+	"completedLocalDate": "2026-10-25",
+	"respondent": { "role": "captain", "experience": "Example answer: nine years on the water." },
+	"boat": { "vesselClass": "t-class", "variant": "river", "scope": "class" },
+	"conditions": { "load": "half", "windKn": 5, "current": "slack", "depth": "deep" },
+	"answers": {
+		"V3": { "value": 60, "unit": "t", "about": true, "note": "Example answer." },
+		"V4": { "value": 5.5, "unit": "ft" },
+		"C1": { "value": "Example answer: one lever per engine.", "unit": "text" },
+		"C3": { "value": 15, "unit": "%", "about": true },
+		"S1": { "value": "follow-up", "unit": "text", "note": "Example answer: wheel at the main helm." },
+		"S2": { "value": 35, "unit": "deg" },
+		"S3": { "value": 9, "unit": "s", "about": true },
+		"E1": { "value": 650, "unit": "rpm", "tolerance": 50 },
+		"E8": { "value": "outward-turning", "unit": "text" },
+		"A1": { "value": 40, "unit": "s", "about": true },
+		"T5": { "value": "Example answer: the stern walks to port.", "unit": "text" },
+		"W1": { "value": 30, "unit": "kn", "about": true }
+	},
+	"tables": {
+		"rpm_speed": [
+			{ "q": "E2", "label": "Idle in gear", "port_rpm": 650, "starboard_rpm": 650, "gear": "ahead", "speed_kn": 8, "speed_tolerance_kn": 0.5, "speed_reference": "over-ground" },
+			{ "q": "E2", "label": "Usual cruising", "port_rpm": 1950, "starboard_rpm": 1950, "gear": "ahead", "speed_kn": 24, "speed_tolerance_kn": 1, "speed_reference": "over-ground" }
+		],
+		"shift_timing": [
+			{ "q": "C10", "from_gear": "neutral", "to_gear": "ahead", "from_rpm": 650, "seconds": 0.5 },
+			{ "q": "C11", "from_gear": "ahead", "to_gear": "astern", "from_rpm": 650, "seconds": 3, "lever_technique": "straight-through" }
+		],
+		"stopping": [
+			{ "q": "A2", "initial_speed_kn": 24, "method": "normal", "technique": "levers-to-idle", "distance": 4, "distance_unit": "boat-lengths", "time_s": 45 },
+			{ "q": "A3", "initial_speed_kn": 24, "method": "full-astern", "distance": 3, "distance_unit": "boat-lengths", "time_s": 18, "bow_swing": "starboard" }
+		],
+		"turning": [
+			{ "q": "T1", "speed_kn": 24, "helm": "hard-over", "diameter": 6, "diameter_unit": "boat-lengths", "time_to_180_s": 30 }
+		],
+		"twisting": [
+			{ "q": "T4", "ahead_engine": "port", "ahead_rpm": 650, "astern_rpm": 650, "time_to_180_s": 60, "walk": "Example answer: creeps ahead a little." }
+		]
+	},
+	"landings": [
+		{
+			"type": "floating-barge",
+			"answers": {
+				"L1": { "value": "Example answer: bow-in.", "unit": "text" },
+				"L2": { "value": 1.5, "unit": "kn", "about": true },
+				"L3": { "value": "Example answer: about 300 m out.", "unit": "text" },
+				"L5": { "value": "Example answer: one engine ahead with rudder.", "unit": "text" },
+				"L8": { "value": "Example answer: steeper on the flood.", "unit": "text" }
+			}
+		}
+	],
+	"consent": { "respondentAgreed": true }
+}
