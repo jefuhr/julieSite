@@ -74,11 +74,11 @@ describe('in a real browser', { skip: !CHROME && 'set CHROME_BIN to run the brow
 		const dom = await load('/');
 		const liveList = /<ul class="live-list">([\s\S]*?)<\/ul>/.exec(dom);
 		assert.ok(liveList, 'no live now list');
-		const link = /<a class="live-link" href="https:\/\/ferrytimesmobile\.juliet\.nyc\/" data-project="ferry-times-mobile"[^>]*>([\s\S]*?)<\/a>/.exec(liveList[1]);
-		assert.ok(link, 'no Ferry Times Mobile link in live now');
+		const link = /<a class="live-link" href="https:\/\/ferrykitty\.juliet\.nyc\/" data-project="ferry-kitty"[^>]*>([\s\S]*?)<\/a>/.exec(liveList[1]);
+		assert.ok(link, 'no Ferry Kitty link in live now');
 		assert.match(link[1], /class="dot"/, 'no status lamp');
-		assert.match(link[1], /class="live-name">Ferry Times Mobile<\/span>/);
-		assert.match(link[1], /class="live-url">ferrytimesmobile\.juliet\.nyc<\/span>/);
+		assert.match(link[1], /class="live-name">Ferry Kitty<\/span>/);
+		assert.match(link[1], /class="live-url">ferrykitty\.juliet\.nyc<\/span>/);
 	});
 
 	it('landing page: live now links to Subways for Nerds at its subdomain with a status lamp', async () => {

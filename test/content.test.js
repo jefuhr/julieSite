@@ -62,21 +62,21 @@ describe('live now', () => {
 
 	it('links the ferry and subway apps at their dedicated subdomains', () => {
 		const html = read('index.html');
-		assert.match(html, /href="https:\/\/ferrytimesmobile\.juliet\.nyc\/" data-project="ferry-times-mobile"/);
-		assert.match(html, /class="live-url">ferrytimesmobile\.juliet\.nyc<\/span>/);
+		assert.match(html, /href="https:\/\/ferrykitty\.juliet\.nyc\/" data-project="ferry-kitty"/);
+		assert.match(html, /class="live-url">ferrykitty\.juliet\.nyc<\/span>/);
 		assert.match(html, /href="https:\/\/subwaysfornerds\.juliet\.nyc\/" data-project="subways-for-nerds"/);
 		assert.match(html, /class="live-url">subwaysfornerds\.juliet\.nyc<\/span>/);
 
 		const projects = readJson('projects.json').projects;
-		assert.equal(projects.find((p) => p.id === 'ferry-times-mobile').url, 'https://ferrytimesmobile.juliet.nyc/');
-		assert.equal(projects.find((p) => p.id === 'ferry-times-mobile').probe, 'https://ferrytimesmobile.juliet.nyc/');
+		assert.equal(projects.find((p) => p.id === 'ferry-kitty').url, 'https://ferrykitty.juliet.nyc/');
+		assert.equal(projects.find((p) => p.id === 'ferry-kitty').probe, 'https://ferrykitty.juliet.nyc/');
 		assert.equal(projects.find((p) => p.id === 'subways-for-nerds').url, 'https://subwaysfornerds.juliet.nyc/');
 		assert.equal(projects.find((p) => p.id === 'subways-for-nerds').probe, 'https://subwaysfornerds.juliet.nyc/');
 	});
 
 	it('points the ferry blog post at the new public URL', () => {
 		const post = readJson('posts.json').posts.find((p) => p.slug === 'ferry-board-is-live');
-		assert.ok(post?.body.some((paragraph) => paragraph.includes('[the ferry board](https://ferrytimesmobile.juliet.nyc/)')));
+		assert.ok(post?.body.some((paragraph) => paragraph.includes('[Ferry Kitty](https://ferrykitty.juliet.nyc/)')));
 	});
 
 	it('keeps the nycferry terminal download and install command on the landing page', () => {
@@ -126,8 +126,7 @@ describe('nginx', () => {
 	it('redirects legacy app paths and serves both apps from dedicated TLS hosts', () => {
 		const conf = read('deploy/nginx-juliet.nyc.conf');
 		assert.ok(conf.includes('rewrite ^/ferryTimesMobile(?:/(.*))?$ https://ferrytimesmobile.juliet.nyc/$1 permanent;'));
-		assert.ok(conf.includes('rewrite ^/subwaysForNerds(?:/(.*))?$ https://subwaysfornerds.juliet.nyc/$1 permanent;'));
-		assert.ok(conf.includes('rewrite ^/subwayForNerds(?:/(.*))?$ https://subwaysfornerds.juliet.nyc/$1 permanent;'));
+		assert.ok(conf.includes('rewrite (?i)^/subways?ForNerds(?:/(.*))?$ https://subwaysfornerds.juliet.nyc/$1 permanent;'));
 		assert.match(conf, /server_name ferrytimesmobile\.juliet\.nyc;/);
 		assert.match(conf, /server_name subwaysfornerds\.juliet\.nyc;/);
 		assert.match(conf, /location \^~ \/\.well-known\/acme-challenge\//);
