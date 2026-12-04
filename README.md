@@ -24,8 +24,6 @@ css/style.css   all styling (colors live in :root at the top)
 js/main.js      status lamps + copy buttons — progressive enhancement, page works without it
 js/posts.js     renders blog headlines (landing) and full posts (/blog)
 server.js       static server + /_api/status
-survey/         the crew survey (Wheelhouse Numbers) — see "The crew survey" below
-survey-api.js   POST /_api/survey, where the survey's answers arrive
 projects.json   which projects get health-checked
 posts.json      the blog posts themselves
 images/         your photos go here (see images/README.md)
@@ -37,7 +35,7 @@ test/           npm test (node:test, no dependencies)
 
 Only the public site is served: `index.html`, `posts.json`, `robots.txt`, `sitemap.xml`,
 `llms.txt`, and whatever is in
-`blog/`, `css/`, `js/`, `images/` and `survey/`. Everything else in the repo (this README,
+`blog/`, `css/`, `js/` and `images/`. Everything else in the repo (this README,
 `server.js`, `deploy/`, dotfiles) 404s. If you add a new top-level file or folder the
 page needs, add it to `PUBLIC_FILES` / `PUBLIC_DIRS` at the top of `server.js`.
 
@@ -105,48 +103,13 @@ down), slugs that won't work as anchors, duplicate slugs, and dates that aren't 
 Rendering happens in the browser, so with JavaScript off the blog page points at
 `posts.json` and the sidebar card falls back to a plain link to `/blog/`.
 
-## The crew survey
+## Retired crew survey
 
-`/survey/` is **Wheelhouse Numbers**, a phone survey for crew of the T and K boats. It
-collects the handling numbers the [NYC Ferry Simulator](https://github.com/jefuhr/nyc-ferry-simulator)
-can't get from public data. It's unlisted: nothing links to it, and the page carries
-`noindex` and sends no Referer.
-
-- **Questions.** `survey/questions.js` holds them, and both the page and the server
-  read it. The ids, units, choices and table columns are the simulator's crew
-  questionnaire and intake format (`docs/crew/` there), so change them in both places
-  together. The approval the page shows (`APPROVAL`) is there too.
-- **Answers.** The page keeps a draft in the phone's localStorage until it's sent.
-  `POST /_api/survey` (`survey-api.js`) checks the answers against the questions and
-  writes one file per submission to `/var/lib/juliet-landing/survey/`: the unit's
-  `StateDirectory`, folder `0700`, files `0600`, out of the way of deploys.
-  - **What a file holds:** the answers, the arrival time and the approval shown. It
-    never holds the sender's address, the user agent or the link code.
-  - **Logs:** nginx keeps `/survey/` and the API out of the access log.
-  - **Limits:** each address can send 6 a minute; the server takes 20 a minute from
-    everyone together and stops at 500 files.
-- **Opening and closing it.** The survey takes answers only while
-  `/etc/juliet-landing/survey.env` sets `SURVEY_LINK_CODE`. That file is on the box,
-  never in git. Send people `https://juliet.nyc/survey/#<code>`. The code travels after
-  the `#`, so it never shows up in a log. To close the survey, delete the file and
-  restart.
-
-  ```bash
-  # on the box: open the survey with a fresh code, then read it back for the link
-  sudo install -d -m 0750 -o root -g ubuntu /etc/juliet-landing
-  printf 'SURVEY_LINK_CODE=%s\n' "$(openssl rand -hex 6)" | sudo tee /etc/juliet-landing/survey.env >/dev/null
-  sudo chown root:ubuntu /etc/juliet-landing/survey.env && sudo chmod 0640 /etc/juliet-landing/survey.env
-  sudo systemctl restart juliet-landing
-  sudo cat /etc/juliet-landing/survey.env
-  ```
-
-- **Collecting answers.** Copy the files off the box. The simulator's intake turns each
-  one into an answer folder (`intake.py from-survey`). Nothing on the box is deleted by
-  this.
-
-  ```bash
-  scp -i ~/julie.pem 'ubuntu@52.5.187.46:/var/lib/juliet-landing/survey/*.json' ~/FerrySim-reference/survey-inbox/
-  ```
+The crew survey is no longer served. Old page and asset requests return 404,
+and the former submission API returns 404 without processing a request body.
+Existing responses in `/var/lib/juliet-landing/survey/` and the optional
+`/etc/juliet-landing/survey.env` file are retained untouched. Do not delete,
+move, or overwrite existing response data or backups during deployment.
 
 ## Tests
 
@@ -163,15 +126,8 @@ CHROME_BIN=/usr/bin/chromium npm test     # also run the headless-browser tests
   JavaScript drew. Skipped unless `CHROME_BIN` is set. From WSL, Windows Chrome works:
   `CHROME_BIN="/mnt/c/Program Files/Google/Chrome/Application/chrome.exe" npm test`.
   On a Mac: `CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`.
-- `test/survey.test.js` — the survey's answers endpoint: what it stores (and never
-  stores), every refusal, a closed survey, the file cap and the rate limit.
-- `test/survey-e2e.test.js` — fills in the survey on a phone-sized headless Chrome
-  (driven over the DevTools protocol by `test/cdp.js`, no dependencies), sends it and
-  checks the stored file. With `CHROME_BIN` only. It leaves screenshots in both colour
-  schemes and the stored submission in `artifacts/survey/`. That folder is gitignored
-  and never deployed.
-- `test/content.test.js` also checks the survey's questions, its nginx blocks and the
-  unit's state folder and link-code file.
+- `test/survey-retirement.test.js` — verifies retired page and API responses,
+  no new answer storage, unchanged normal routes, and the deploy and nginx guards.
 
 ## Deploying to the AWS box
 
@@ -197,9 +153,10 @@ npm test                      # first
 ./deploy/deploy.sh --nginx    # also reinstall the nginx site config
 ```
 
-The script tars the repo to `/opt/juliet-landing` (minus `.git`, `.claude`, `test`
-and `deploy`), installs the systemd unit, waits for the service to answer, and checks
-the landing page, app hosts, and legacy redirects. The `--nginx` path backs up the
+The script archives only tracked runtime files to `/opt/juliet-landing`, without
+deleting existing files or shipping survey assets, data, or tests. It installs the
+systemd unit, waits for the service to answer, and checks the landing page, retired
+survey routes, app hosts, and legacy redirects. The `--nginx` path backs up the
 live config first and puts it straight back if `nginx -t` fails, so a bad config
 never gets loaded. Host and key come from `DEPLOY_HOST` / `DEPLOY_KEY` (defaults:
 `ubuntu@52.5.187.46`, `~/julie.pem`).
