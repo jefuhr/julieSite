@@ -29,10 +29,14 @@ survey-api.js   POST /_api/survey, where the survey's answers arrive
 projects.json   which projects get health-checked
 posts.json      the blog posts themselves
 images/         your photos go here (see images/README.md)
+robots.txt      lets every crawler in, points at the sitemap
+sitemap.xml     the pages on juliet.nyc itself (/ and /blog/)
+llms.txt        a short markdown "who is Juliet Fuhr" for AI tools
 test/           npm test (node:test, no dependencies)
 ```
 
-Only the public site is served: `index.html`, `posts.json`, and whatever is in
+Only the public site is served: `index.html`, `posts.json`, `robots.txt`, `sitemap.xml`,
+`llms.txt`, and whatever is in
 `blog/`, `css/`, `js/`, `images/` and `survey/`. Everything else in the repo (this README,
 `server.js`, `deploy/`, dotfiles) 404s. If you add a new top-level file or folder the
 page needs, add it to `PUBLIC_FILES` / `PUBLIC_DIRS` at the top of `server.js`.
@@ -228,6 +232,9 @@ Rollback: the nginx configs are backed up on the box as
 | What | Where |
 |---|---|
 | Name, tagline, intro | `index.html` → `.masthead` and `#about` |
+| Who she is, for Google and AI overviews | `index.html` → `<title>`, the description / `og:` / `twitter:` tags, the JSON-LD `<script>` in `<head>`, and the bio in `#about`; plus `llms.txt`. Keep them saying the same thing |
+| Photo of Juliet | `index.html` → `#about` `.headshot` (her "im a model" selfie, `images/IMG_3738.JPG`, also in the gallery); the JSON-LD `image` points at the same file, so change both together |
+| Share card | `images/og-card.png` (1200×630), used by `og:image` and `twitter:image` |
 | Social links | `index.html` → `.socials` |
 | Photos | drop files in `images/` — see `images/README.md` |
 | Live project links | `index.html` → `.live-list` **and** `projects.json` |

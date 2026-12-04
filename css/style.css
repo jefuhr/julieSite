@@ -496,6 +496,19 @@ code {
 
 figcaption { text-align: center; font-size: .82rem; color: #715c66; padding-top: 6px; }
 
+/* the about card's photo: a small polaroid beside the bio */
+.about-row {
+	display: grid;
+	grid-template-columns: clamp(96px, 22vw, 140px) minmax(0, 1fr);
+	gap: clamp(14px, 3vw, 22px);
+	align-items: start;
+}
+.about-row .bio > p:first-child { margin-top: 0; }
+.polaroid.headshot { padding: 7px 7px 10px; rotate: -2.5deg; }
+.polaroid.headshot:hover { rotate: 0deg; }
+/* the selfie is shared with the gallery; here it's cropped in to her face */
+.polaroid.headshot .frame img { object-position: right 38%; scale: 1.55; transform-origin: 82% 40%; }
+
 /* ---------------- sidebar ---------------- */
 
 .dock { background: linear-gradient(180deg, var(--surface), var(--surface-alt)); }

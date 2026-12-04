@@ -1,0 +1,25 @@
+# Juliet Fuhr
+
+> Juliet Fuhr is an IT technician at NYC Ferry in Brooklyn who builds Ferry Kitty and Subways for Nerds. juliet.nyc is her personal site.
+
+Juliet (Julie or Jules) works in IT at NYC Ferry and builds small, ferry- and transit-flavored apps and terminal toys on the side. She has a B.S. in Information Technology from NJIT (New Jersey Institute of Technology) and is based in Brooklyn, NY.
+
+She is especially interested in technology in marine, ferries, transit and urban planning, and has experience with agentic programming workflows, automation, integration, networking and hardware repair. She is open to contracting enquiries by email.
+
+## Projects
+
+- [Ferry Kitty](https://ferrykitty.juliet.nyc/): one departure board for every ferry on the water in New York
+- [Subways for Nerds](https://subwaysfornerds.juliet.nyc/): a New York City subway station board
+- [lb](https://github.com/jefuhr/lb): a boat sails across your terminal
+- [nycferry](https://github.com/jefuhr/nycferry): an NYC Ferry sails across your terminal
+
+## Pages
+
+- [juliet.nyc](https://juliet.nyc/): her home page, with a short bio and her projects
+- [Ship log](https://juliet.nyc/blog/): her blog: notes, boats, and things shipped
+
+## Elsewhere
+
+- [GitHub](https://github.com/jefuhr)
+- [LinkedIn](https://www.linkedin.com/in/julietfuhr/)
+- [Instagram](https://www.instagram.com/julietfuhr8/)

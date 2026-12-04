@@ -44,7 +44,7 @@ describe('in a real browser', { skip: !CHROME && 'set CHROME_BIN to run the brow
 	async function load(page) {
 		for (let attempt = 1; ; attempt++) {
 			const dom = await dumpDom(`http://localhost:${server.port}${page}`);
-			if (dom.includes('<title>juliet') || attempt === 3) return dom;
+			if (/<title>[^<]*juliet/i.test(dom) || attempt === 3) return dom;
 			await new Promise((r) => setTimeout(r, 1000));
 		}
 	}
