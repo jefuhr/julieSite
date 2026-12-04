@@ -77,6 +77,71 @@ describe('static files', () => {
 	});
 });
 
+describe('crawler files', () => {
+	const files = [
+		['/robots.txt', /^text\/plain; charset=utf-8$/, /^Sitemap: https:\/\/juliet\.nyc\/sitemap\.xml$/m],
+		['/sitemap.xml', /^application\/xml; charset=utf-8$/, /<loc>https:\/\/juliet\.nyc\/<\/loc>/],
+		['/llms.txt', /^text\/plain; charset=utf-8$/, /^# Juliet Fuhr$/m],
+	];
+
+	for (const [target, type, body] of files) {
+		it(`serves ${target} with a 200 and the right content type`, async () => {
+			const res = await request(server.port, target);
+			assert.equal(res.status, 200);
+			assert.match(res.headers['content-type'], type);
+			assert.match(res.body, body);
+			assert.doesNotMatch(res.body, /missed the boat/, `${target} is the 404 page`);
+		});
+	}
+
+	it('still 404s a path nobody has heard of', async () => {
+		for (const target of ['/no-such-page', '/robots.txt/', '/sitemap.xml.bak', '/llms-full.txt']) {
+			const res = await request(server.port, target);
+			assert.equal(res.status, 404, target);
+			assert.match(res.body, /missed the boat/);
+		}
+	});
+});
+
+describe('photos of Juliet', () => {
+	/** JPEG marker segments before the image data, as [marker, payload] pairs. */
+	function segments(buf) {
+		assert.equal(buf.readUInt16BE(0), 0xffd8, 'not a JPEG');
+		const out = [];
+		for (let i = 2; i < buf.length;) {
+			assert.equal(buf[i], 0xff, `bad marker at byte ${i}`);
+			const marker = buf[i + 1];
+			if (marker === 0xda) break; // start of scan: image data follows
+			const length = buf.readUInt16BE(i + 2);
+			out.push([marker, buf.subarray(i + 4, i + 2 + length)]);
+			i += 2 + length;
+		}
+		return out;
+	}
+
+	it('serves the selfie with no EXIF or other embedded metadata, at its real size', async () => {
+		const res = await new Promise((resolve, reject) => {
+			require('node:http').get({ host: '127.0.0.1', port: server.port, path: '/images/IMG_3738.JPG' }, (r) => {
+				const chunks = [];
+				r.on('data', (c) => chunks.push(c));
+				r.on('end', () => resolve({ status: r.statusCode, type: r.headers['content-type'], body: Buffer.concat(chunks) }));
+			}).on('error', reject);
+		});
+		assert.equal(res.status, 200);
+		assert.equal(res.type, 'image/jpeg');
+
+		const segs = segments(res.body);
+		const app = segs.filter(([m]) => m >= 0xe1 && m <= 0xef).map(([m, p]) => `APP${m - 0xe0} ${p.subarray(0, 12).toString('latin1')}`);
+		assert.deepEqual(app, [], 'expected no APP1..APP15 segments (EXIF, XMP, ICC, Photoshop...)');
+		assert.ok(!segs.some(([m]) => m === 0xfe), 'expected no JPEG comment segment');
+		assert.ok(!res.body.includes('Exif\0\0'), 'an EXIF header is still in the file');
+		assert.ok(!res.body.includes('Snapchat'), 'the Snapchat/device string is still in the file');
+
+		const sof = segs.find(([m]) => m === 0xc0 || m === 0xc2)[1];
+		assert.deepEqual([sof.readUInt16BE(3), sof.readUInt16BE(1)], [512, 911], 'dimensions changed');
+	});
+});
+
 describe('only the public site is served', () => {
 	const privatePaths = [
 		'/README.md',

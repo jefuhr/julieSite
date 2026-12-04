@@ -1,0 +1,5 @@
+# juliet.nyc: everyone's welcome aboard, crawlers included.
+User-agent: *
+Allow: /
+
+Sitemap: https://juliet.nyc/sitemap.xml

@@ -3,18 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>juliet · hello harbor</title>
-<meta name="description" content="Julie's personal page — pink, bow-forward, and slightly nautical.">
+<title>Juliet Fuhr · juliet.nyc</title>
+<meta name="description" content="Juliet Fuhr is an IT technician at NYC Ferry in Brooklyn who builds Ferry Kitty and Subways for Nerds.">
+<meta name="author" content="Juliet Fuhr">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ff9dbb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1238" media="(prefers-color-scheme: dark)">
-<meta property="og:type" content="website">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="juliet.nyc">
 <meta property="og:url" content="https://juliet.nyc/">
-<meta property="og:title" content="juliet · hello harbor">
-<meta property="og:description" content="Julie's personal page — pink, bow-forward, and slightly nautical.">
+<meta property="og:title" content="Juliet Fuhr · juliet.nyc">
+<meta property="og:description" content="Juliet Fuhr is an IT technician at NYC Ferry in Brooklyn who builds Ferry Kitty and Subways for Nerds.">
+<meta property="og:image" content="https://juliet.nyc/images/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Juliet Fuhr · IT at NYC Ferry · Brooklyn, NY · juliet.nyc">
+<meta property="profile:first_name" content="Juliet">
+<meta property="profile:last_name" content="Fuhr">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Juliet Fuhr · juliet.nyc">
+<meta name="twitter:description" content="Juliet Fuhr is an IT technician at NYC Ferry in Brooklyn who builds Ferry Kitty and Subways for Nerds.">
+<meta name="twitter:image" content="https://juliet.nyc/images/og-card.png">
+<meta name="twitter:image:alt" content="Juliet Fuhr · IT at NYC Ferry · Brooklyn, NY · juliet.nyc">
 <link rel="canonical" href="https://juliet.nyc/">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="me" href="https://github.com/jefuhr">
+<link rel="me" href="https://www.linkedin.com/in/julietfuhr/">
+<link rel="me" href="https://www.instagram.com/julietfuhr8/">
+<link rel="stylesheet" href="css/style.css?v=5">
 <link rel="icon" type="image/png" href="images/favicon.png?v=2">
+<!-- Who this site is about, for search engines and AI overviews. Keep it in step
+     with the bio in #about. "image" is the same selfie as the #about photo. -->
+<script type="application/ld+json">
+{
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "Person",
+			"@id": "https://juliet.nyc/#person",
+			"name": "Juliet Fuhr",
+			"givenName": "Juliet",
+			"familyName": "Fuhr",
+			"alternateName": ["Julie", "Jules"],
+			"url": "https://juliet.nyc/",
+			"image": "https://juliet.nyc/images/IMG_3738.JPG",
+			"description": "IT technician at NYC Ferry in Brooklyn who builds Ferry Kitty and Subways for Nerds.",
+			"jobTitle": "IT Technician",
+			"worksFor": {
+				"@type": "Organization",
+				"name": "NYC Ferry",
+				"url": "https://www.ferry.nyc/"
+			},
+			"alumniOf": {
+				"@type": "CollegeOrUniversity",
+				"name": "New Jersey Institute of Technology",
+				"alternateName": "NJIT",
+				"url": "https://www.njit.edu/"
+			},
+			"hasCredential": {
+				"@type": "EducationalOccupationalCredential",
+				"credentialCategory": "degree",
+				"name": "B.S. in Information Technology",
+				"recognizedBy": {
+					"@type": "CollegeOrUniversity",
+					"name": "New Jersey Institute of Technology"
+				}
+			},
+			"sameAs": [
+				"https://www.linkedin.com/in/julietfuhr/",
+				"https://github.com/jefuhr",
+				"https://www.instagram.com/julietfuhr8/"
+			]
+		},
+		{
+			"@type": "WebSite",
+			"@id": "https://juliet.nyc/#website",
+			"url": "https://juliet.nyc/",
+			"name": "juliet.nyc",
+			"alternateName": "Juliet Fuhr",
+			"inLanguage": "en",
+			"author": { "@id": "https://juliet.nyc/#person" },
+			"publisher": { "@id": "https://juliet.nyc/#person" }
+		},
+		{
+			"@type": "ProfilePage",
+			"@id": "https://juliet.nyc/#page",
+			"url": "https://juliet.nyc/",
+			"name": "Juliet Fuhr · juliet.nyc",
+			"isPartOf": { "@id": "https://juliet.nyc/#website" },
+			"mainEntity": { "@id": "https://juliet.nyc/#person" }
+		}
+	]
+}
+</script>
 </head>
 <body>
 
@@ -25,7 +106,7 @@
 			<!-- kitty mark -->
 			<img class="kitty-mark" src="images/hello-kitty.png?v=2" alt="" width="768" height="538" aria-hidden="true" fetchpriority="high">
 			<div class="brand-text">
-				<h1>juliet</h1>
+				<h1>Juliet Fuhr</h1>
 				<p class="tagline">building things · riding boats · <span class="pill">being&nbsp;cute</span></p>
 			</div>
 		</div>
@@ -190,12 +271,21 @@
 		<!-- about -->
 		<section class="card" id="about">
 			<h2 class="card-title"><span class="bowdot"></span>hello there</h2>
-			<p>
-				Hi, I'm Julie. This is my page. I do boat stuff.
-			</p>
-			<p class="micro">
-				⚓ Currently: <strong>the best api at sea</strong> · 📍 New York, NY
-			</p>
+			<div class="about-row">
+				<figure class="polaroid headshot">
+					<div class="frame">
+						<img src="images/IMG_3738.JPG" alt="Juliet Fuhr" width="512" height="911" decoding="async">
+					</div>
+				</figure>
+				<div class="bio">
+					<p>
+						Hi, I'm Juliet Fuhr (julie or jules is fine). I have a particular interest in technology in marine, ferries, transit and urban planning. Experience with agentic programming workflows, automation, integration, networking and hardware repair. I have built the popular NYC marine transit app Ferry Kitty and the power user subway app Subways for Nerds. For contracting enquiries shoot me an email :). I have a B.S. in Information Technology from NJIT and fix boat computers for NYC Ferry.
+					</p>
+					<p class="micro">
+						⚓ Currently: <strong>doing my best</strong> · 📍 Brooklyn, NY
+					</p>
+				</div>
+			</div>
 		</section>
 
 		<!-- contact -->

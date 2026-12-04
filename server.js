@@ -34,7 +34,7 @@ const PROBE_TIMEOUT_MS = 4_000;
  * server, the README, deploy scripts, dotfiles, anything a deploy happens to
  * sweep up — 404s, whether or not it exists.
  */
-const PUBLIC_FILES = new Set(['index.html', 'posts.json']);
+const PUBLIC_FILES = new Set(['index.html', 'posts.json', 'robots.txt', 'sitemap.xml', 'llms.txt']);
 const PUBLIC_DIRS = new Set(['blog', 'css', 'js', 'images', 'survey']);
 
 const MIME = {
@@ -51,6 +51,7 @@ const MIME = {
 	'.ico': 'image/x-icon',
 	'.woff2': 'font/woff2',
 	'.txt': 'text/plain; charset=utf-8',
+	'.xml': 'application/xml; charset=utf-8',
 };
 
 /** Things that change with every deploy or every post: always ask before reusing. */
@@ -147,6 +148,11 @@ async function serveStatic(req, res, url) {
 
 	let finalPath = filePath;
 	let stat = await fsp.stat(finalPath).catch(() => null);
+	// path.resolve drops a trailing slash, so /robots.txt/ would otherwise answer
+	// as /robots.txt: a second URL for the same file
+	if (stat?.isFile() && url.pathname.endsWith('/')) {
+		return send(res, 404, notFoundPage(), { 'content-type': HTML });
+	}
 	if (stat?.isDirectory()) {
 		// /blog → /blog/, so the page's relative links resolve against the right folder.
 		// Built from the resolved path: echoing "//blog" back would point at a host.
