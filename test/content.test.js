@@ -100,7 +100,7 @@ describe('pages', () => {
 	// served by other apps through nginx on the box
 	const OTHER_APPS = ['/lb/'];
 
-	for (const [page, base] of [['index.html', '/'], ['blog/index.html', '/blog/'], ['survey/index.html', '/survey/']]) {
+	for (const [page, base] of [['index.html', '/'], ['blog/index.html', '/blog/']]) {
 		it(`${page} only references files that exist, with matching case`, () => {
 			for (const [, ref] of read(page).matchAll(/\b(?:src|href)="([^"]+)"/g)) {
 				if (/^(?:#|mailto:|https?:|data:)/.test(ref)) continue;
@@ -134,75 +134,6 @@ describe('nginx', () => {
 		assert.match(conf, /proxy_pass http:\/\/subways_nerds;/);
 	});
 });
-
-describe('survey questions', () => {
-	const survey = require('../survey/questions.js');
-	const items = survey.SECTIONS.flatMap((section) => section.items);
-
-	it('gives every question a unique questionnaire id', () => {
-		const seen = new Set();
-		for (const item of items) {
-			assert.match(item.id, /^[VCSEATLW]\d{1,2}$/, `"${item.id}" isn't a questionnaire id like E2`);
-			assert.ok(!seen.has(item.id), `${item.id} is asked twice`);
-			seen.add(item.id);
-		}
-	});
-
-	it('stars the questions to get if time is short, in every section', () => {
-		for (const section of survey.SECTIONS) {
-			assert.ok(section.items.some((item) => item.star), `section "${section.id}" has no starred question`);
-		}
-	});
-
-	it('gives every number a unit, every choice its options, and every table a known table', () => {
-		for (const item of items) {
-			if (item.kind === 'number') assert.ok(item.units?.length, `${item.id} needs at least one unit`);
-			else if (item.kind === 'choice') assert.ok(item.options?.length >= 2, `${item.id} needs options`);
-			else if (item.kind === 'rows') assert.ok(survey.TABLES[item.table], `${item.id} names an unknown table`);
-			else assert.equal(item.kind, 'text', `${item.id} has an unknown kind ${item.kind}`);
-		}
-	});
-
-	it('shows an approval that the crew intake accepts', () => {
-		const roles = ['operations-manager', 'port-captain', 'marine-superintendent', 'safety-manager',
-			'training-manager', 'fleet-manager', 'general-manager', 'operator-representative'];
-		assert.ok(roles.includes(survey.APPROVAL.role), `${survey.APPROVAL.role} isn't an approving role`);
-		assert.equal(new Date(`${survey.APPROVAL.date}T00:00:00Z`).toISOString().slice(0, 10), survey.APPROVAL.date);
-	});
-
-	it('only offers respondent roles the crew intake accepts', () => {
-		const roles = ['captain', 'mate', 'deckhand', 'chief-engineer', 'engineer', 'port-captain', 'training-captain', 'other-crew'];
-		for (const role of survey.ROLES) assert.ok(roles.includes(role.value), `${role.value} isn't an intake role`);
-	});
-});
-
-describe('survey on the box', () => {
-	it('keeps the survey out of the access log and rate-limits its answers', () => {
-		const conf = read('deploy/nginx-juliet.nyc.conf');
-		assert.match(conf, /^limit_req_zone \$binary_remote_addr zone=survey:\S+ rate=\d+r\/m;$/m, 'missing the survey limit_req_zone');
-		for (const location of ['location = /survey ', 'location /survey/ ', 'location = /_api/survey ']) {
-			const at = conf.indexOf(location);
-			assert.ok(at > conf.indexOf('server_name juliet.nyc'), `missing "${location.trim()}" in the juliet.nyc server block`);
-			const block = conf.slice(at, conf.indexOf('}', at));
-			assert.match(block, /access_log off;/, `${location.trim()} should not be logged`);
-		}
-		const api = conf.slice(conf.indexOf('location = /_api/survey '));
-		assert.match(api.slice(0, api.indexOf('}')), /client_max_body_size 64k;/);
-		assert.match(api.slice(0, api.indexOf('}')), /limit_req zone=survey /);
-	});
-
-	it('gives the service a private state folder and the optional link-code file', () => {
-		const unit = read('deploy/juliet-landing.service');
-		assert.match(unit, /^StateDirectory=juliet-landing$/m);
-		assert.match(unit, /^StateDirectoryMode=0700$/m);
-		assert.match(unit, /^EnvironmentFile=-\/etc\/juliet-landing\/survey\.env$/m);
-	});
-
-	it('never ships test artifacts to the box', () => {
-		assert.match(read('deploy/deploy.sh'), /--exclude='artifacts'/);
-	});
-});
-
 
 describe('who the site is about', () => {
 	const html = read('index.html');

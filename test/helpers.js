@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, '..');
  * Starts server.js the way systemd does, on a random free port. Resolves
  * once it's listening. `alive()` says whether the process is still running;
  * `stop()` shuts it down. `env` adds to (or, with '', blanks) the variables
- * the unit would set, such as SURVEY_DIR and SURVEY_LINK_CODE.
+ * the unit would set.
  */
 function startServer({ env = {} } = {}) {
 	return new Promise((resolve, reject) => {

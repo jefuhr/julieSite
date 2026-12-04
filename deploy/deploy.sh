@@ -71,19 +71,11 @@ fi
 
 echo "→ syncing $REPO_ROOT → $HOST:$APP_DIR"
 "${SSH[@]}" "sudo mkdir -p $APP_DIR && sudo chown ubuntu:ubuntu $APP_DIR"
-# tar over ssh rather than rsync — rsync isn't installed on every dev box.
-# server.js only serves the public files anyway; the excludes keep the rest
-# (agent worktrees, tests, test artifacts, deploy scripts) off the box entirely.
-tar -C "$REPO_ROOT" \
-	--exclude='.git' \
-	--exclude='.claude' \
-	--exclude='node_modules' \
-	--exclude='*:Zone.Identifier' \
-	--exclude='deploy' \
-	--exclude='test' \
-	--exclude='package-lock.json' \
-	--exclude='artifacts' \
-	-czf - . | "${SSH[@]}" "tar -C $APP_DIR -xzf -"
+# Sync only tracked runtime files. Never archive local answers, state, backups,
+# retired survey assets or test artifacts. Extraction is additive (no deletion):
+# existing server data, including /var/lib/juliet-landing/survey, stays in place.
+git -C "$REPO_ROOT" ls-files -z -- server.js package.json index.html posts.json projects.json robots.txt sitemap.xml llms.txt blog css js images \
+	| tar -C "$REPO_ROOT" --no-recursion -czf - --null -T - | "${SSH[@]}" "tar -C $APP_DIR -xzf -"
 
 echo "→ installing systemd unit"
 tar -C "$REPO_ROOT/deploy" -czf - juliet-landing.service | "${SSH[@]}" "tar -C /tmp -xzf -"
@@ -110,8 +102,9 @@ check() {
 }
 check 'juliet landing page' 'https://juliet.nyc/' 200
 check 'juliet blog' 'https://juliet.nyc/blog/' 200
-check 'crew survey' 'https://juliet.nyc/survey/' 200
-check 'crew survey answers refuse GET' 'https://juliet.nyc/_api/survey' 405
+check 'retired survey page' 'https://juliet.nyc/survey' 404
+check 'retired survey page (slash)' 'https://juliet.nyc/survey/' 404
+check 'retired survey API' 'https://juliet.nyc/_api/survey' 404
 check 'ferry subdomain' 'https://ferrytimesmobile.juliet.nyc/' 200
 check 'ferry root API' 'https://ferrytimesmobile.juliet.nyc/api/landings' 200
 check 'subways subdomain' 'https://subwaysfornerds.juliet.nyc/' 200

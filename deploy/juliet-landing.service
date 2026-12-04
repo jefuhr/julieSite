@@ -10,12 +10,7 @@ WorkingDirectory=/opt/juliet-landing
 Environment=NODE_ENV=production
 Environment=HOST=127.0.0.1
 Environment=PORT=3000
-# crew survey: answers are kept in /var/lib/juliet-landing/survey (systemd makes the
-# folder, the service user's only), and the survey stays closed until
-# /etc/juliet-landing/survey.env sets SURVEY_LINK_CODE. That file lives on the box only.
-StateDirectory=juliet-landing
-StateDirectoryMode=0700
-EnvironmentFile=-/etc/juliet-landing/survey.env
+# Retired survey state and its optional environment file remain untouched.
 ExecStart=/usr/bin/node server.js
 Restart=on-failure
 RestartSec=5
