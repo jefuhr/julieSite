@@ -90,6 +90,7 @@ describe('in a real browser', { skip: !CHROME && 'set CHROME_BIN to run the brow
 		assert.match(link[1], /class="dot"/, 'no status lamp');
 		assert.match(link[1], /class="live-name">Subways for Nerds<\/span>/);
 		assert.match(link[1], /class="live-url">subwaysfornerds\.juliet\.nyc<\/span>/);
+		assert.match(liveList[1], /data-project="subways-for-nerds"[^>]*>(?:(?!<\/li>)[\s\S])*?<\/a>\s*<a class="live-link" href="https:\/\/testflight\.apple\.com\/join\/ptZTpygt">[\s\S]*?Subways for Nerds · iOS[\s\S]*?TestFlight[\s\S]*?<\/a>\s*<\/li>/);
 	});
 
 	it('landing page: live now has the lb download and its copy button', async () => {

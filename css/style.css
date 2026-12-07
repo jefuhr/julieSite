@@ -530,6 +530,7 @@ figcaption { text-align: center; font-size: .82rem; color: #715c66; padding-top:
 
 .live-list { list-style: none; margin: 12px 0 0; padding: 0; }
 .live-list li + li { margin-top: 10px; }
+.live-link + .live-link { margin-top: 10px; }
 
 .live-link {
 	display: flex;
