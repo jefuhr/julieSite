@@ -119,6 +119,44 @@ describe('pages', () => {
 });
 
 describe('nginx', () => {
+	// The checked-in vhosts use unindented server braces and four spaces for
+	// server-level directives. Keep these checks scoped to the HTTPS blocks.
+	function tlsServer(names) {
+		const blocks = read('deploy/nginx-juliet.nyc.conf').match(/^server \{[\s\S]*?^\}/gm) || [];
+		const matches = blocks.filter((block) =>
+			block.includes(`server_name ${names};`) && block.includes('listen 443 ssl;'));
+		assert.equal(matches.length, 1, `expected one TLS server for ${names}`);
+		return matches[0];
+	}
+
+	const legacyFerryRewrite = 'rewrite ^/ferryTimesMobile(?:/(.*))?$ https://ferrytimesmobile.juliet.nyc/$1 permanent;';
+
+	it('redirects the exact legacy privacy path before the general ferry rewrite on both landing hosts', () => {
+		const server = tlsServer('juliet.nyc www.juliet.nyc');
+		const rewrites = (server.match(/^ {4}rewrite .*;$/gm) || []).map((line) => line.trim());
+		const privacy = 'rewrite ^/ferryTimesMobile/privacy$ https://ferrykitty.juliet.nyc/privacy permanent;';
+		// A location-only redirect cannot work here: server-level rewrites
+		// execute before nginx selects a location.
+		assert.equal(rewrites[0], privacy, 'the exact privacy rewrite must run first at server level');
+		assert.ok(rewrites.indexOf(legacyFerryRewrite) > 0, 'the existing general rewrite must follow it');
+	});
+
+	it('redirects the exact privacy path on the old ferry HTTPS host too', () => {
+		const server = tlsServer('ferrytimesmobile.juliet.nyc');
+		assert.match(server, /^ {4}rewrite \^\/privacy\$ https:\/\/ferrykitty\.juliet\.nyc\/privacy permanent;$/m);
+	});
+
+	it('keeps the general legacy ferry redirect and both hosts’ API proxy routes', () => {
+		const landing = tlsServer('juliet.nyc www.juliet.nyc');
+		assert.ok(landing.includes(`    ${legacyFerryRewrite}\n`));
+		assert.match(landing, /^ {4}location \/api\/\s+\{ proxy_pass http:\/\/ferry_did; include \/etc\/nginx\/snippets\/juliet-proxy\.conf; \}$/m);
+
+		const legacy = tlsServer('ferrytimesmobile.juliet.nyc');
+		assert.match(legacy, /^ {4}location \/ \{\n {8}proxy_pass http:\/\/ferry_did;/m);
+		assert.match(legacy, /proxy_set_header Upgrade\s+\$http_upgrade;/);
+		assert.match(legacy, /proxy_set_header Connection\s+"upgrade";/);
+	});
+
 	it('keeps the lb installer include, so deploy.sh --nginx doesn\'t take /lb/ down', () => {
 		// jefuhr/lb's scripts/setup-server.sh looks for exactly these marker lines
 		const conf = read('deploy/nginx-juliet.nyc.conf');
