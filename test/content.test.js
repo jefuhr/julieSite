@@ -124,6 +124,68 @@ describe('pages', () => {
 });
 
 describe('nginx', () => {
+	function tlsServer(names) {
+		const conf = read('deploy/nginx-juliet.nyc.conf');
+		const servers = [...conf.matchAll(/^server \{\n[\s\S]*?^\}/gm)].map(([block]) => block);
+		const matching = servers.filter((block) =>
+			block.includes(`    server_name ${names};\n`) && /^    listen 443 ssl;/m.test(block));
+		assert.equal(matching.length, 1, `expected exactly one HTTPS server for ${names}`);
+		return matching[0];
+	}
+
+	it('restores visitor IP addresses only from the verified Cloudflare edge ranges', () => {
+		const server = tlsServer('juliet.nyc www.juliet.nyc');
+		const ranges = [...server.matchAll(/^\s*set_real_ip_from\s+(\S+);\s*$/gm)].map(([, range]) => range);
+		assert.deepEqual(ranges, [
+			'173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22',
+			'141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20',
+			'197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13',
+			'104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
+			'2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32',
+			'2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32',
+		]);
+		assert.deepEqual([...server.matchAll(/^\s*real_ip_header\s+(\S+);\s*$/gm)].map(([, value]) => value), ['CF-Connecting-IP']);
+		assert.deepEqual([...server.matchAll(/^\s*real_ip_recursive\s+(\S+);\s*$/gm)].map(([, value]) => value), ['off']);
+	});
+
+	for (const [marker, snippet] of [
+		['TEMP-HOST rachel', 'rachel-temp'],
+		['nycferry', 'nycferry'],
+		['ferrogger', 'ferrogger'],
+	]) {
+		it(`keeps the ${snippet} snippet and its markers in the juliet.nyc HTTPS server`, () => {
+			const server = tlsServer('juliet.nyc www.juliet.nyc');
+			assert.ok(server.includes(`    # >>> ${marker} >>>\n    include /etc/nginx/snippets/${snippet}.conf;\n    # <<< ${marker} <<<`));
+		});
+	}
+
+	it('does not reinstall the retired Gods Eye snippet', () => {
+		assert.doesNotMatch(read('deploy/nginx-juliet.nyc.conf'), /include\s+\/etc\/nginx\/snippets\/gods-eye\.conf;/);
+	});
+
+	it('preserves the root ferry API on juliet.nyc and www', () => {
+		assert.match(tlsServer('juliet.nyc www.juliet.nyc'),
+			/^    location \/api\/\s+\{ proxy_pass http:\/\/ferry_did; include \/etc\/nginx\/snippets\/juliet-proxy\.conf; \}$/m);
+	});
+
+	it('redirects the exact legacy privacy path on juliet.nyc and www before the broader legacy rewrite', () => {
+		const server = tlsServer('juliet.nyc www.juliet.nyc');
+		const rewrites = [...server.matchAll(/^    rewrite (.+);$/gm)].map(([, rule]) => rule);
+		assert.deepEqual(rewrites, [
+			'^/ferryTimesMobile/privacy$ https://ferrykitty.juliet.nyc/privacy permanent',
+			'^/ferryTimesMobile(?:/(.*))?$ https://ferrytimesmobile.juliet.nyc/$1 permanent',
+			'(?i)^/subways?ForNerds(?:/(.*))?$ https://subwaysfornerds.juliet.nyc/$1 permanent',
+		]);
+	});
+
+	it('redirects the exact privacy path on the old ferry HTTPS host before proxying other paths', () => {
+		const server = tlsServer('ferrytimesmobile.juliet.nyc');
+		const rewrites = [...server.matchAll(/^    rewrite (.+);$/gm)].map(([, rule]) => rule);
+		assert.deepEqual(rewrites, ['^/privacy$ https://ferrykitty.juliet.nyc/privacy permanent']);
+		assert.ok(server.indexOf('    rewrite ^/privacy$') < server.indexOf('    location / {'));
+		assert.match(server, /location \/ \{\n\s+proxy_pass http:\/\/ferry_did;/);
+	});
+
 	it('keeps the lb installer include, so deploy.sh --nginx doesn\'t take /lb/ down', () => {
 		// jefuhr/lb's scripts/setup-server.sh looks for exactly these marker lines
 		const conf = read('deploy/nginx-juliet.nyc.conf');
