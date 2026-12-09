@@ -74,6 +74,11 @@ describe('live now', () => {
 		assert.equal(projects.find((p) => p.id === 'subways-for-nerds').probe, 'https://subwaysfornerds.juliet.nyc/');
 	});
 
+	it('places the Ferry Kitty iOS TestFlight link next to its web link', () => {
+		const html = read('index.html');
+		assert.match(html, /data-project="ferry-kitty">(?:(?!<\/li>)[\s\S])*?<\/a>\s*<a class="live-link" href="https:\/\/testflight\.apple\.com\/join\/qHMRf23e">[\s\S]*?Ferry Kitty · iOS[\s\S]*?TestFlight[\s\S]*?<\/a>\s*<\/li>/);
+	});
+
 	it('places the Subways for Nerds iOS TestFlight link next to its web link', () => {
 		const html = read('index.html');
 		assert.match(html, /data-project="subways-for-nerds">(?:(?!<\/li>)[\s\S])*?<\/a>\s*<a class="live-link" href="https:\/\/testflight\.apple\.com\/join\/ptZTpygt">[\s\S]*?Subways for Nerds · iOS[\s\S]*?TestFlight[\s\S]*?<\/a>\s*<\/li>/);
