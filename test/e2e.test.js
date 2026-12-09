@@ -79,6 +79,7 @@ describe('in a real browser', { skip: !CHROME && 'set CHROME_BIN to run the brow
 		assert.match(link[1], /class="dot"/, 'no status lamp');
 		assert.match(link[1], /class="live-name">Ferry Kitty<\/span>/);
 		assert.match(link[1], /class="live-url">ferrykitty\.juliet\.nyc<\/span>/);
+		assert.match(liveList[1], /data-project="ferry-kitty"[^>]*>(?:(?!<\/li>)[\s\S])*?<\/a>\s*<a class="live-link" href="https:\/\/testflight\.apple\.com\/join\/qHMRf23e">[\s\S]*?Ferry Kitty · iOS[\s\S]*?TestFlight[\s\S]*?<\/a>\s*<\/li>/);
 	});
 
 	it('landing page: live now links to Subways for Nerds at its subdomain with a status lamp', async () => {
